@@ -29,6 +29,8 @@ Out of scope:
 
 ## Architecture note
 
-ChainLens is a **client-side-only** application. There is no backend server,
-database, or user authentication. All API calls go directly from the user's
-browser to public data sources, which significantly limits the attack surface.
+The scanner runs in the browser and has no backend server, database or user
+accounts. The creator registry is built by a scheduled GitHub Action from public
+blockchain data and published to the `data` branch. The Action uses only the
+repository's own temporary token. Ways to get a wrong wallet flagged, or a flag
+hidden, are in scope.

@@ -29,49 +29,30 @@ Thanks for your interest in improving ChainLens! This guide explains how to cont
 ```bash
 git clone https://github.com/Finland93/ChainLens.git
 cd ChainLens
-# No dependencies, no build step — pure HTML/CSS/JS
-python3 -m http.server 8000
-# Open http://localhost:8000
+npm start      # http://localhost:8000, Node 20 or newer, nothing to install
+npm test
 ```
 
 ## Code guidelines
 
-### General
-- No build tools, no frameworks, no npm — keep it vanilla
-- All JS in `js/`, one file per concern
-- Mobile-first CSS in `css/core.css`
-
-### JavaScript
-- Use `'use strict'` in every module
-- Wrap modules in an IIFE: `(function(){ ... })();`
-- Handle ALL API failures with `.catch()` — never let a scan crash
-- Log API success/failure through the API layer for the transparency tab
-
-### CSS
-- Use the CSS variables from `:root` — never hardcode colors
-- Mobile-first: base styles, then `@media (min-width)` for larger screens
-- WCAG AA contrast minimum (4.5:1 for text, 3:1 for large text)
+- Plain ES modules. No build step, frameworks or runtime dependencies.
+- `core/` never touches the page. It is shared with the WordPress plugin, so run `npm run sync:wp` after changing it.
+- All network calls go through `core/net.js`, which handles timeouts, retries and dead sources.
+- Build the page with `js/dom.js`. Never put data from an API into `innerHTML`.
+- New sources must be free and usable without a key, and need a fallback.
 
 ### Analysis changes
-- Every check must have: `n` (name), `ok` (bool/null), `d` (description), `lv` (level)
-- Levels: `'good'`, `'info'`, `'warning'`, `'danger'`, `'critical'`
-- Update the check count in the README if you add/remove checks
-- Test with: a legit token, an obvious scam, and an edge case (no data)
+
+- A check has a status: `pass`, `info`, `warn`, `fail`, `critical` or `unknown`. If no source answered, it is `unknown`, never `pass`.
+- Only direct evidence may cap the score near zero. Add a test to `tests/analyze.test.js` for the case you are fixing.
+- Run `npm run benchmark` before and after, and mention changed results in the pull request.
 
 ## Testing checklist
 
-Before opening a PR, verify:
-
-- [ ] `node --check js/FILE.js` passes for every changed JS file
-- [ ] CSS braces are balanced (`grep -c '{' css/core.css` == `grep -c '}' css/core.css`)
-- [ ] Scan works on Solana (try BONK)
-- [ ] Scan works on Ethereum (try PEPE)
-- [ ] Scan works on BNB Chain (try CAKE)
-- [ ] Scan works on Base (try BRETT)
-- [ ] Rate limit still works (rapid scans show the cooldown message)
-- [ ] Offline detection still works
-- [ ] Mobile layout is not broken (test at 375px width)
-- [ ] No console errors during a normal scan
+- [ ] `npm test` passes
+- [ ] A scan works on Solana (BONK) and on an EVM chain (PEPE)
+- [ ] The layout works at 375 px width
+- [ ] No script errors in the console. 404 and 429 answers from sources are normal.
 
 ## Pull request process
 

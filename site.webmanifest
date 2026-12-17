@@ -1,7 +1,7 @@
 {
   "name": "ChainLens — Token Safety Scanner",
   "short_name": "ChainLens",
-  "description": "Free token investigation tool. 90+ checks across 10+ APIs. Detect sell restrictions, fake volume, and supply concentration.",
+  "description": "Free, open-source token safety scanner. Simulates real sells, traces the wallet behind a launch and flags proven rug pulls on Solana, Ethereum, BNB Chain, Base, Robinhood Chain and more.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

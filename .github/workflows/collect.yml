@@ -1,0 +1,46 @@
+name: Creator watch
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creator-watch
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Load previous memory
+        run: |
+          mkdir -p data-branch
+          # Exit code 2 means the branch does not exist yet. Any other failure must stop the run, or the registry would be overwritten with an empty one.
+          code=0; git ls-remote --exit-code origin refs/heads/data >/dev/null || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth=1 origin data
+            git show FETCH_HEAD:state.json > data-branch/state.json
+          elif [ "$code" != 2 ]; then
+            exit "$code"
+          fi
+      - name: Watch creators
+        run: node collector/collect.js data-branch
+        env:
+          MAX_MINUTES: 14
+      - name: Publish as a single commit
+        run: |
+          cd data-branch
+          git init -q -b data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add state.json flags.json
+          git commit -qm "Creator data $(date -u +%FT%RZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

@@ -1,1 +1,8 @@
-const CLStore=(()=>{"use strict";const t="cl_history",e="cl_favorites";function r(t){try{return JSON.parse(localStorage.getItem(t))||[]}catch{return[]}}function n(t,e){try{localStorage.setItem(t,JSON.stringify(e))}catch(r){"QuotaExceededError"===r.name&&(e=e.slice(-Math.floor(e.length/2)),localStorage.setItem(t,JSON.stringify(e)))}}return{addHistory:function(e){var o=r(t).filter((function(t){return t.address!==e.address}));o.push(e),o.length>50&&o.splice(0,o.length-50),n(t,o)},getHistory:function(){return r(t).slice().reverse()},clearHistory:function(){localStorage.removeItem(t)},addFavorite:function(t){var o=r(e);return!o.some((function(e){return e.address===t.address}))&&(!(o.length>=50)&&(o.push(t),n(e,o),!0))},removeFavorite:function(t){n(e,r(e).filter((function(e){return e.address!==t})))},isFavorite:function(t){return r(e).some((function(e){return e.address===t}))},getFavorites:function(){return r(e)},updateEntry:function(o,s){[t,e].forEach((function(t){for(var e=r(t),a=-1,i=0;i<e.length;i++)if(e[i].address===o){a=i;break}-1!==a&&(Object.assign(e[a],s,{ts:Date.now()}),n(t,e))}))}}})();
+/** History and watchlist. Stored only in this browser. Keys are the same as in v4, so existing data is kept. */
+const KEY = { history: 'cl_history', watchlist: 'cl_favorites' };
+export const list = (k) => { try { const v = JSON.parse(localStorage.getItem(KEY[k])); return Array.isArray(v) ? v : []; } catch { return []; } };
+const save = (k, v) => { try { localStorage.setItem(KEY[k], JSON.stringify(v.slice(-50))); } catch { /* private mode or full: the app works without it */ } };
+export const put = (k, e) => save(k, [...list(k).filter((x) => x.address !== e.address), e]);
+export const drop = (k, address) => save(k, list(k).filter((x) => x.address !== address));
+export const clear = (k) => save(k, []);
+export const has = (k, address) => list(k).some((x) => x.address === address);
