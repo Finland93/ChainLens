@@ -160,7 +160,7 @@ export function publish(state, manual = {}, appeals = []) {
   return { schema: 1, engine: ENGINE_VERSION, generatedAt: Date.now(), totals: { watchedTokens: Object.keys(state.tokens).length, knownCreators: Object.keys(state.wallets).length, confirmedRuggers: count('CONFIRMED_RUG'), honeypotDeployers: count('HONEYPOT_DEPLOYER') }, wallets, fingerprints: state.fingerprints };
 }
 
-export async function run({ dir = 'data-branch', minutes = 12, chains = Object.keys(CHAINS) } = {}) {
+export async function run({ dir = 'data-branch', minutes = 12, chains = Object.keys(CHAINS).filter((k) => !CHAINS[k].extra) } = {}) {
   const read = async (f, d) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw new Error(`${f} is damaged, refusing to overwrite it: ${e.message}`); } };
   await mkdir(dir, { recursive: true });
   const state = { ...emptyState(), ...(await read(`${dir}/state.json`, {})) }; const end = Date.now() + minutes * 60_000;

@@ -1,5 +1,5 @@
 /** Offline shell. Network first, so visitors never run a mix of old and new engine files. */
-const CACHE = 'chainlens-5.1.0';
+const CACHE = 'chainlens-5.2.0';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

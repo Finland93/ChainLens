@@ -46,3 +46,14 @@
 @media(max-width:1024px){.main-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:768px){.cl-hero{grid-template-columns:minmax(0,1fr)}.cl-two{grid-template-columns:minmax(0,1fr)}.cl-score{width:auto}.tab span{white-space:nowrap}.hdr-nav.open{display:flex}}
 @media(prefers-reduced-motion:reduce){*,::after,::before{animation:none!important;transition:none!important}}
+.cl-two.is-even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cl-sum em{display:block;font-style:normal;font-weight:400;font-size:.85rem;color:var(--t1);margin-top:.3rem}
+.cl-banner{display:flex;gap:1rem;padding:1rem 1.2rem;margin-bottom:.75rem;border:1px solid #f97b3d;border-radius:10px;background:rgba(249,123,61,.12)}.cl-banner.is-extreme{border-color:var(--red);background:var(--red-s)}.cl-banner>i{font-size:1.6rem;color:#f97b3d}.cl-banner.is-extreme>i{color:var(--red)}.cl-banner strong{font:800 1.05rem/1.3 var(--sans)}.cl-banner p{font-size:.84rem;color:var(--t1);margin:.15rem 0}.cl-banner ul{list-style:none;padding:0;margin:.4rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.8rem}
+.cl-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bg4)}.cl-stack i{display:block}
+.cl-bubbles{display:block;width:100%;max-width:560px;margin:.8rem auto 0;font-family:var(--mono);font-weight:600}.cl-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1rem;font:400 .74rem/1.4 var(--sans);color:var(--t2);margin:.4rem 0 .9rem}.cl-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.35rem}
+.cl-about{font:400 .85rem/1.6 var(--sans);color:var(--t1);white-space:pre-line;max-height:14rem;overflow:auto}.cl-warnline{font:500 .85rem/1.5 var(--sans);color:#fecaca;border-left:3px solid var(--red);padding-left:.7rem;margin-bottom:.6rem}
+.cl-share{max-width:680px;padding:1rem}.cl-share img{width:100%;border-radius:8px;display:block;margin-bottom:.75rem}
+.cl-more{display:contents}.cl-more>summary{list-style:none}.cl-more>summary::-webkit-details-marker{display:none}.cl-more>div{display:flex;flex-wrap:wrap;gap:.4rem;flex-basis:100%}
+.cl-chip.cov-full{color:var(--grn)}.cl-chip.cov-part{color:var(--yel)}.cl-chip.cov-none{color:var(--red)}
+.feed-row{align-items:center;justify-content:flex-start}.feed-row .feed-num{margin-left:auto}
+@media(max-width:768px){.cl-two.is-even{grid-template-columns:minmax(0,1fr)}}

@@ -12,6 +12,11 @@ export function h(tag, props = {}, ...kids) {
   el.append(...kids.flat(3).filter((x) => x !== null && x !== undefined && x !== false).map((x) => (x instanceof Node ? x : document.createTextNode(String(x)))));
   return el;
 }
+/** The same for SVG. Attribute values are numbers or fixed strings from our own code. */
+export function svg(tag, props = {}, ...kids) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) el.setAttribute(k, v);
+  el.append(...kids.filter((x) => x !== null && x !== undefined)); return el;
+}
 export const icon = (n) => h('i', { class: `bi bi-${n}`, 'aria-hidden': 'true' });
 export const ext = (href, ...kids) => h('a', { href, target: '_blank', rel: 'noopener nofollow' }, ...kids);
 export const short = (a) => (a && a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a || '');

@@ -26,20 +26,23 @@
 
 ## What is ChainLens?
 
-Paste a token address and ChainLens answers three questions: can you sell it, what can its owner do to you, and who launched it. It runs in your browser, needs no account, wallet or API key, and shows its evidence.
+Paste a token address and ChainLens answers four questions: is the trading real or made by bots, can you sell it, what can its owner do to you, and who launched it. It runs in your browser, needs no account, wallet or API key, and shows its evidence.
 
-**Supported chains:** Solana, Ethereum, BNB Chain, Base, Robinhood Chain, Arbitrum, Polygon, Optimism and Avalanche.
+**Chains:** Solana, Ethereum, BNB Chain, Base, Robinhood Chain, Arbitrum, Polygon, Optimism and Avalanche. Also Monad, Berachain, Sonic, Linea, Scroll, Blast, Mantle, zkSync Era, Cronos, Gnosis, Unichain, World Chain, Abstract, HyperEVM, Plasma, Ink, Soneium, PulseChain and opBNB.
+
+Any other chain on DexScreener, such as Tron, Sui or TON, gets the checks that need no blockchain node.
 
 ## What it checks
 
 | Area | How |
 |---|---|
+| **Bot activity** (15 points) | Buys per unique buyer in six time windows, volume against liquidity, buys without sells, round-trip wallets, timers, organic volume on Solana. Estimates the share of automated trades. |
+| **Trade patterns** (15 points) | Identical sizes, same-second bursts, buy streaks, size variety, micro-trades, round amounts, whales, dumping into small buys and sandwich attacks. |
 | **Can you sell?** | Moves tokens from real holders, preferably recent buyers, into the pool inside a read-only `eth_call` and measures the tax. Cross-checked with Honeypot.is and GoPlus. |
 | **Contract powers** | Mint, pause, blacklist, tax and balance changes, hidden owners and upgradeable code. Reads the bytecode too, so unverified contracts are covered. |
 | **Creator history** | Finds the wallet that signed the launch, even behind a launchpad factory, and lists its other tokens, reports and flags. |
 | **Liquidity** | Share of the pool that is burned or locked, lock expiry, and withdrawals signed by the creator. |
 | **Holders** | Concentration after removing pools, lockers, exchanges and burned supply. Launch snipers, insiders and wallets with identical amounts. |
-| **Bots and fake volume** | Trades per unique wallet, round trips, timers, identical sizes, same-second bursts, buy streaks and sandwich attacks. Estimates the share of automated trades. |
 | **Market** | Collapses, pump and dump, continuous decline and tokens nobody sells. |
 | **Public presence** | Links, listings and look-alike tokens. Weighs little, because it is easy to fake. |
 
@@ -47,6 +50,7 @@ Paste a token address and ChainLens answers three questions: can you sell it, wh
 
 The 0-100 score is higher for safer tokens. 85+ is low risk, 65-84 moderate, 35-64 elevated, 15-34 high and below 15 extreme.
 
+- **Bots count on every token.** They are 30 of the 100 points, and heavy bot trading limits the score to 50, 40 or 25. Well-known tokens are not exempt: bots trade on them too.
 - **Serious findings cap the score.** A token that can not be sold stays near zero however good the rest looks. The report names the finding that set the cap.
 - **Missing data is never "safe".** Every unanswered check lowers the coverage figure. When too little is known, the verdict is *Not enough data*.
 
@@ -79,8 +83,11 @@ All sources are free and keyless, and any of them can disappear. Each call has a
 | Launching wallet | Blockscout | Sourcify, GoPlus, then first mint event from RPC |
 | Holders to simulate with | Recent buyers from RPC | GoPlus, Blockscout, recent recipients |
 | Blockchain nodes | First public RPC | One to three others per chain. Solana's second node refuses browsers, so it only helps the tools. |
-| Individual trades | GeckoTerminal | Pool transfers from RPC (EVM) |
+| Bot data | GeckoTerminal | A public proxy, a second attempt, then pool transfers from RPC (EVM) or Jupiter (Solana) |
+| Holder count | GoPlus | Jupiter, RugCheck, GeckoTerminal |
 | Creator registry | GitHub | jsDelivr |
+
+De.Fi, Solscan and Birdeye stay connected with their old keyless calls. In December 2026 all three refused them, so they count as closed until they answer again.
 
 `npm run health` tests every source. It also runs weekly and fails only when a question has no working source left.
 

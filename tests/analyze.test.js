@@ -66,8 +66,28 @@ test('scam patterns follow the checks', () => {
   for (const id of ['honeypot', 'liquidity', 'powers']) assert.equal(by(bad, id), 'detected', id);
 });
 test('a partial honeypot is caught even when the honeypot flag is missing', () => assert.ok(analyze(facts(merge('goplus', { honeypot: null, cannotSellAll: true }))).score <= 20));
-test('fake volume limits a new token but not an established one', () => {
+test('bots count on every token, famous or not', () => {
   const trades = Array.from({ length: 80 }, (_, i) => ({ t: NOW - 1e7 + i * 3e4, kind: i % 2 ? 'buy' : 'sell', usd: 50, wallet: 'w' + (i % 2 + Math.floor(i / 2) % 2 * 2) }));
-  const r = analyze(facts({ trades })); assert.ok(r.score <= 60, String(r.score)); assert.equal(r.patterns.find((p) => p.id === 'wash').status, 'detected');
-  assert.ok(analyze(facts({ trades, gecko: { listed: true, rank: 50 }, ...merge('market', { totalLiquidity: 5e6 }) })).score >= 85);
+  const small = analyze(facts({ trades })); assert.ok(small.score <= 40, String(small.score)); assert.equal(small.patterns.find((p) => p.id === 'wash').status, 'detected');
+  const big = analyze(facts({ trades, gecko: { listed: true, rank: 20 }, ...merge('market', { totalLiquidity: 5e6 }) })); assert.ok(big.score <= 50, String(big.score));
+  assert.deepEqual(big.checks.filter((c) => c.cat === 'trades').map((c) => c.status), small.checks.filter((c) => c.cat === 'trades').map((c) => c.status));
+  const botMax = big.breakdown.filter((b) => ['bots', 'trades'].includes(b.key)).reduce((s, b) => s + b.max, 0); assert.equal(botMax, 30);
+});
+test('holder, liquidity and market checks of ChainLens 4', () => {
+  const id = (r, x) => r.checks.find((c) => c.id === x)?.status; const H = (...p) => p.map((pct, i) => ({ address: W(i + 40), pct, tag: '', contract: false }));
+  const burn = analyze(facts({ holders: [{ address: '0x000000000000000000000000000000000000dead', pct: 92, tag: '' }, ...H(4, 1)] })); assert.equal(id(burn, 'burntrick'), 'critical');
+  assert.equal(id(analyze(facts({ holders: H(20, 16, 15, 14, 8) })), 'top5'), 'fail');
+  assert.equal(id(analyze(facts({ holders: H(2.01, 2.04, 1.98, 1) })), 'clusters'), 'warn');
+  assert.equal(id(analyze(facts({ holders: H(3, 3.2, 2.5, 2, 1).map((h, i) => ({ ...h, insider: i < 3 })) })), 'insiderWallets'), 'warn');
+  assert.equal(id(analyze(facts(merge('market', { totalLiquidity: 30_000, fdv: 20_000 }))), 'odd'), 'critical'); assert.equal(id(analyze(facts(merge('market', { fdv: 1e7 }))), 'ratio'), 'warn');
+  const lock = (days) => id(analyze(facts({ locks: [{ kind: 'lp', name: 'UNCX', endsAt: NOW + days * 864e5 }] })), 'locker'); assert.deepEqual([-1, 3, 20, 200].map(lock), ['critical', 'critical', 'fail', 'pass']);
+  const ch = (h1, h6, h24) => analyze(facts(merge('market', { change: { h1, h6, h24 } }))); assert.equal(id(ch(-45, 250, 100), 'pumpdump'), 'critical'); assert.equal(id(ch(-55, 10, 600), 'pump'), 'critical'); assert.equal(id(ch(-5, -20, -75), 'decline'), 'fail');
+  const soc = analyze(facts()); for (const x of ['logo', 'website', 'twitter', 'community', 'description']) assert.ok(id(soc, x), x);
+  assert.match(analyze(facts()).story, /No common risk pattern/); assert.equal(id(soc, 'cross'), 'pass');
+});
+
+test('the summary never reads as clean when bot signs were found', async () => {
+  const { narrative } = await import('../core/patterns.js'); const base = { score: 90, level: 'low', patterns: [], age: null, creator: null, unknownBots: false };
+  assert.match(narrative({ ...base, botSigns: true }), /signs of bot trading/);
+  assert.match(narrative({ ...base, botSigns: false }), /No common risk pattern/);
 });

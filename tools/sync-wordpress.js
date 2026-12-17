@@ -28,13 +28,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'CSC_ENGINE_VERSION', ${q(ENGINE_VERSION)} );
 
 /**
- * Chains supported by the bundled engine.
+ * Chains with a tab in the New Tokens feed. The scanner itself covers more, see engine/<version>/chains.js.
  *
  * @return array<string,array<string,string>>
  */
 function csc_chains() {
 	return array(
-${Object.entries(CHAINS).map(([k, c]) => `		${q(k)} => array(\n			'label' => ${q(c.name)},\n			'short' => ${q(c.short)},\n			'gecko' => ${q(c.gecko)},\n		),`).join('\n')}
+${Object.entries(CHAINS).filter(([, c]) => !c.extra).map(([k, c]) => `		${q(k)} => array(\n			'label' => ${q(c.name)},\n			'short' => ${q(c.short)},\n			'gecko' => ${q(c.gecko)},\n		),`).join('\n')}
 	);
 }
 `;
