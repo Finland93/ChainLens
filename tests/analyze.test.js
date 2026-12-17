@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, classifyHolder, tradePatterns } from '../core/analyze.js';
+import { analyze, classifyHolder } from '../core/analyze.js';
 
 const NOW = 1_800_000_000_000; const W = (i) => '0x' + String(i).padStart(40, '1');
 const facts = (over = {}) => ({
@@ -46,12 +46,6 @@ test('team wallets stay in the concentration, real exchanges do not', () => {
   assert.equal(c('Binance 14'), 'exchange'); assert.equal(c('UniswapV2 Pair'), 'pool'); assert.equal(c('', { locked: true }), 'locked'); assert.equal(c('Null Address'), 'burned');
 });
 test('burning 95% does not hide a whale', () => assert.equal(analyze(facts({ holders: [{ address: '0x000000000000000000000000000000000000dead', pct: 95, tag: '' }, { address: W(1), pct: 3, tag: '', contract: false }] })).checks.find((c) => c.id === 'top1').status, 'critical'));
-test('wash trading is found through wallets', () => {
-  const m = { volume: { h24: 1e5 }, totalLiquidity: 1e5 }; const t = (w, kind, usd, i) => ({ t: i, kind, usd, wallet: w });
-  assert.ok(tradePatterns(Array.from({ length: 60 }, (_, i) => t('w' + (i % 3), i % 2 ? 'buy' : 'sell', 100 + i, i)), m).signals.length >= 2);
-  assert.equal(tradePatterns(Array.from({ length: 60 }, (_, i) => t('w' + i, i % 2 ? 'buy' : 'sell', 20 + i * 3.7, i)), m).signals.length, 0);
-  assert.equal(tradePatterns([], m), null);
-});
 test('nobody selling is treated as a honeypot sign', () => assert.ok(analyze(facts(merge('market', { txns: { h24: { buys: 120, sells: 0 } } }))).score <= 15));
 test('a well-known token keeps its verdict when CoinGecko is down', () => {
   const over = (gecko) => facts({ gecko, ...merge('goplus', { mintable: true, owner: W(5), holderCount: 80_000 }), ...merge('contract', { owner: W(5), renounced: false }), ...merge('market', { totalLiquidity: 3e6, createdAt: NOW - 700 * 864e5 }), lp: { protectedPct: 5, creatorPct: 0 } });
@@ -64,4 +58,16 @@ test('real sellers outvote one failing simulator', () => {
 test('unknown owner powers on a small token give no verdict', () => {
   const u = Object.fromEntries(['mintable', 'hiddenOwner', 'takeBack', 'changeBalance', 'pausable', 'blacklist', 'taxModifiable', 'personalTax'].map((k) => [k, null]));
   assert.equal(analyze(facts({ ...merge('goplus', u), ...merge('contract', { owner: W(5), renounced: false }) })).verdict, 'NOT ENOUGH DATA');
+});
+test('scam patterns follow the checks', () => {
+  const by = (r, id) => r.patterns.find((p) => p.id === id).status;
+  const clean = analyze(facts()); assert.equal(clean.patterns.length, 10); assert.ok(clean.patterns.every((p) => p.status !== 'detected'), JSON.stringify(clean.patterns.filter((p) => p.status === 'detected')));
+  const bad = analyze(facts({ ...merge('goplus', { honeypot: true, mintable: true, owner: W(5) }), ...merge('contract', { owner: W(5), renounced: false }), lp: { protectedPct: 0, creatorPct: 100 } }));
+  for (const id of ['honeypot', 'liquidity', 'powers']) assert.equal(by(bad, id), 'detected', id);
+});
+test('a partial honeypot is caught even when the honeypot flag is missing', () => assert.ok(analyze(facts(merge('goplus', { honeypot: null, cannotSellAll: true }))).score <= 20));
+test('fake volume limits a new token but not an established one', () => {
+  const trades = Array.from({ length: 80 }, (_, i) => ({ t: NOW - 1e7 + i * 3e4, kind: i % 2 ? 'buy' : 'sell', usd: 50, wallet: 'w' + (i % 2 + Math.floor(i / 2) % 2 * 2) }));
+  const r = analyze(facts({ trades })); assert.ok(r.score <= 60, String(r.score)); assert.equal(r.patterns.find((p) => p.id === 'wash').status, 'detected');
+  assert.ok(analyze(facts({ trades, gecko: { listed: true, rank: 50 }, ...merge('market', { totalLiquidity: 5e6 }) })).score >= 85);
 });

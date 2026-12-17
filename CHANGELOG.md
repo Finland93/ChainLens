@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.1.0
+
+Brings back analysis that the 5.0.0 rewrite had dropped, and extends it.
+
+### Restored
+- Bot analysis with its own tab and score area: trades per unique wallet by time window, identical sizes, same-second trades, buy streaks, size variety, micro-trades, round amounts, whale trades and sell size compared with buy size.
+- The scam pattern overview, now ten patterns that follow the individual checks.
+- Trading by time, supply, liquidity owners, and age and size labels for tokens with the same symbol.
+- Slow liquidity drain, sandwich risk, continuous decline, short-term volatility, price comparison, cooldown, size limits, external calls, partial honeypot, Honeypot.is warnings, RugCheck risks, trusted lists and GoPlus rug-pull detection.
+
+### Added
+- Bot detection per wallet: round trips, timers, fixed sizes and bursts, with an estimate of how many trades are automated.
+- Sandwich attacks found from actual trades.
+- Trades are read from the blockchain when GeckoTerminal does not answer (EVM chains).
+
 ## 5.0.0
 
 A rewrite of the analysis engine as readable ES modules, shared with the WordPress plugin.
@@ -22,4 +37,3 @@ A rewrite of the analysis engine as readable ES modules, shared with the WordPre
 ### Removed
 - Sources that no longer work without a key: Solscan, Birdeye, De.Fi and Jupiter price v2.
 - Public CORS proxies.
-- The MEV and slow-drain patterns, which were derived from liquidity size alone.

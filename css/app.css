@@ -39,6 +39,10 @@
 .feed-main{min-width:0}.feed-row b{display:block;font:600 .82rem/1.3 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}.feed-row small{display:block;font:400 .68rem/1.4 var(--sans);color:var(--t2)}.feed-num{text-align:right;font:600 .78rem/1.3 var(--mono)}
 .cl-saved{display:flex;align-items:center;border-bottom:1px solid var(--brd)}.cl-saved-main{display:flex;gap:.7rem;align-items:center;flex:1;text-align:left;padding:.55rem .3rem;min-width:0}.cl-saved small{display:block;font-size:.68rem;color:var(--t2)}
 .pm-remove{padding:.6rem}
+.cl-chip.is-tag{margin-left:.4rem}
+.cl-patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.7rem}.cl-pattern{padding:.7rem .8rem;border:1px solid var(--brd);border-radius:8px}.cl-pattern b{display:block;font:600 .84rem/1.35 var(--sans)}.cl-pattern span{font:500 .7rem/1.5 var(--mono);color:var(--t2)}.cl-pattern p{font:400 .76rem/1.5 var(--sans);color:var(--t2);margin:.25rem 0 0}
+.cl-pattern.is-detected{border-color:var(--red);background:var(--red-s)}.is-detected i,.is-detected span{color:var(--red)}.cl-pattern.is-signs i,.cl-pattern.is-signs span{color:var(--yel)}.cl-pattern.is-clear i{color:var(--grn)}
+.cl-botmeter{display:flex;gap:1rem;align-items:center;margin-bottom:1rem}.cl-botmeter strong{font:800 2.1rem/1 var(--sans);color:var(--lv);min-width:5rem}.cl-botmeter>div{flex:1;min-width:0}.cl-botmeter .cl-track{display:block;margin:.4rem 0}.cl-botmeter small{font:400 .74rem/1.4 var(--sans);color:var(--t2)}
 @media(max-width:1024px){.main-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:768px){.cl-hero{grid-template-columns:minmax(0,1fr)}.cl-two{grid-template-columns:minmax(0,1fr)}.cl-score{width:auto}.tab span{white-space:nowrap}.hdr-nav.open{display:flex}}
 @media(prefers-reduced-motion:reduce){*,::after,::before{animation:none!important;transition:none!important}}

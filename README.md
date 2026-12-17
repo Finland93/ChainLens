@@ -39,7 +39,8 @@ Paste a token address and ChainLens answers three questions: can you sell it, wh
 | **Creator history** | Finds the wallet that signed the launch, even behind a launchpad factory, and lists its other tokens, reports and flags. |
 | **Liquidity** | Share of the pool that is burned or locked, lock expiry, and withdrawals signed by the creator. |
 | **Holders** | Concentration after removing pools, lockers, exchanges and burned supply. Launch snipers, insiders and wallets with identical amounts. |
-| **Market** | Collapses, tokens nobody sells, and wash trading measured per wallet. |
+| **Bots and fake volume** | Trades per unique wallet, round trips, timers, identical sizes, same-second bursts, buy streaks and sandwich attacks. Estimates the share of automated trades. |
+| **Market** | Collapses, pump and dump, continuous decline and tokens nobody sells. |
 | **Public presence** | Links, listings and look-alike tokens. Weighs little, because it is easy to fake. |
 
 ## Score and coverage
@@ -78,6 +79,7 @@ All sources are free and keyless, and any of them can disappear. Each call has a
 | Launching wallet | Blockscout | Sourcify, GoPlus, then first mint event from RPC |
 | Holders to simulate with | Recent buyers from RPC | GoPlus, Blockscout, recent recipients |
 | Blockchain nodes | First public RPC | One to three others per chain. Solana's second node refuses browsers, so it only helps the tools. |
+| Individual trades | GeckoTerminal | Pool transfers from RPC (EVM) |
 | Creator registry | GitHub | jsDelivr |
 
 `npm run health` tests every source. It also runs weekly and fails only when a question has no working source left.
